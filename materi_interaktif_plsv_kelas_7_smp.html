@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi Interaktif PLSV - Matematika Kelas 7 SMP</title>
+    <!-- Menggunakan Tailwind CSS untuk tata letak dan gaya modern yang responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google: Plus Jakarta Sans & Fira Code untuk rumus matematika -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons untuk ikon antarmuka yang bersih -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .math-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Animasi halus untuk transisi tab dan timbangan */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scale-beam {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center center;
+        }
+        .scale-pan {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* Styling Pecahan Tegak Lurus (Atas-Bawah) */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            line-height: 1.1;
+            font-size: 0.92em;
+        }
+        .frac-num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 4px 2px 4px;
+            display: block;
+            text-align: center;
+        }
+        .frac-den {
+            padding: 2px 4px 0 4px;
+            display: block;
+            text-align: center;
+        }
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navbar Utama -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+                    <i data-lucide="scale" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Matematika Kelas 7 SMP</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">Persamaan Linear Satu Variabel (PLSV)</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-sm bg-white/10 px-3.5 py-1.5 rounded-full border border-white/20">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                <span>Belajar Konsep, Contoh & Simulasi</span>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Materi -->
+        <nav class="bg-white/10 backdrop-blur-md border-t border-white/15 overflow-x-auto">
+            <div class="max-w-6xl mx-auto px-4 flex space-x-1 sm:space-x-2 py-2" id="nav-tabs">
+                <button onclick="switchTab('konsep')" id="btn-konsep" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white text-indigo-700 shadow-sm">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>1. Konsep & Timbangan</span>
+                </button>
+                <button onclick="switchTab('satulangkah')" id="btn-satulangkah" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/90 hover:bg-white/15">
+                    <i data-lucide="step-forward" class="w-4 h-4"></i>
+                    <span>2. PLSV 1 Langkah</span>
+                </button>
+                <button onclick="switchTab('dualangkah')" id="btn-dualangkah" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/90 hover:bg-white/15">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>3. PLSV 2 Langkah / Lebih</span>
+                </button>
+                <button onclick="switchTab('cerita')" id="btn-cerita" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/90 hover:bg-white/15">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>4. Soal Cerita</span>
+                </button>
+                <button onclick="switchTab('latihan')" id="btn-latihan" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/90 hover:bg-white/15">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>5. Kuis Interaktif</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: KONSEP DASAR & SIMULASI TIMBANGAN                              -->
+        <!-- ===================================================================== -->
+        <section id="tab-konsep" class="tab-content active space-y-8">
+            <!-- Pengantar Konsep -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex items-start gap-4">
+                    <div class="bg-indigo-100 text-indigo-600 p-3 rounded-2xl hidden sm:block">
+                        <i data-lucide="lightbulb" class="w-8 h-8"></i>
+                    </div>
+                    <div class="space-y-4">
+                        <h2 class="text-2xl font-bold text-slate-800">Apa itu Persamaan Linear Satu Variabel (PLSV)?</h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            <strong>PLSV</strong> adalah kalimat terbuka yang dihubungkan oleh tanda sama dengan (<span class="math-font font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">=</span>) dan hanya memiliki <strong>satu jenis variabel (peubah)</strong> yang berpangkat satu.
+                        </p>
+                        
+                        <!-- Ciri-Ciri Utama -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                            <div class="bg-blue-50/70 border border-blue-100 p-4 rounded-xl">
+                                <div class="flex items-center gap-2 font-bold text-blue-800 mb-1">
+                                    <span class="bg-blue-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                                    Tanda Sama Dengan (=)
+                                </div>
+                                <p class="text-sm text-slate-600">Menunjukkan keseimbangan nilai antara ruas kiri dan ruas kanan.</p>
+                            </div>
+                            <div class="bg-emerald-50/70 border border-emerald-100 p-4 rounded-xl">
+                                <div class="flex items-center gap-2 font-bold text-emerald-800 mb-1">
+                                    <span class="bg-emerald-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                                    Satu Variabel Saja
+                                </div>
+                                <p class="text-sm text-slate-600">Hanya memuat satu huruf, misalnya <span class="math-font font-bold">x</span> saja, atau <span class="math-font font-bold">y</span> saja.</p>
+                            </div>
+                            <div class="bg-purple-50/70 border border-purple-100 p-4 rounded-xl">
+                                <div class="flex items-center gap-2 font-bold text-purple-800 mb-1">
+                                    <span class="bg-purple-600 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                                    Pangkat Tertinggi 1
+                                </div>
+                                <p class="text-sm text-slate-600">Variabelnya tidak berpangkat dua (<span class="math-font">x²</span>) atau lebih.</p>
+                            </div>
+                        </div>
+
+                        <!-- Cek Cepat: Mana yang PLSV? -->
+                        <div class="mt-6 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-600"></i>
+                                Cek Pemahaman: Klik persamaan di bawah untuk melihat apakah termasuk PLSV!
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="plsv-identifier-cards">
+                                <!-- Diisi via JS -->
+                            </div>
+                            <div id="identifier-feedback" class="mt-3 text-sm font-medium p-3 rounded-lg hidden"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analogi Timbangan Interaktif -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col lg:flex-row gap-8 items-center">
+                    <div class="lg:w-1/2 space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Laboratorium Virtual</span>
+                        <h2 class="text-2xl font-bold text-slate-800">Analogi Timbangan Seimbang</h2>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Bayangkan PLSV seperti <strong>timbangan dua lengan</strong> yang seimbang. Jika kamu mengambil atau menambah beban di lengan kiri, kamu <strong>harus melakukan hal yang sama persis</strong> di lengan kanan agar timbangan tetap seimbang!
+                        </p>
+                        
+                        <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl space-y-2">
+                            <p class="text-sm font-bold text-amber-900">Misi: Temukan berat 1 Kotak Misteri (<span class="math-font">x</span>)!</p>
+                            <p class="text-sm text-amber-800">Persamaan saat ini: <span id="scale-equation-display" class="math-font font-bold text-base bg-white px-2 py-0.5 rounded border border-amber-300">x + 3 = 7</span></p>
+                        </div>
+                        <div class="bg-indigo-50/70 border border-indigo-100 p-3.5 rounded-xl text-xs text-indigo-900 leading-relaxed">
+                            <strong>💡 Hubungan dengan Pindah Ruas:</strong> Dari konsep keseimbangan di atas, lahirlah cara cepat <strong>Pindah Ruas</strong>! Setiap suku atau bilangan yang berpindah melewati tanda sama dengan (<span class="math-font font-bold">=</span>), operasinya berubah menjadi <strong>kebalikannya</strong>.
+                        </div>
+
+                        <!-- Kontrol Timbangan -->
+                        <div class="space-y-3 pt-2">
+                            <p class="text-xs font-bold uppercase text-slate-400 tracking-wider">Pilih Aksi untuk Kedua Ruas:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="updateScale(-1)" class="px-3.5 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="minus-circle" class="w-4 h-4"></i> Kurangi 1 Koin (Kedua Sisi)
+                                </button>
+                                <button onclick="updateScale(-3)" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-sm transition flex items-center gap-1.5 shadow-sm">
+                                    <i data-lucide="minus-circle" class="w-4 h-4"></i> Kurangi 3 Koin (Kedua Sisi)
+                                </button>
+                                <button onclick="updateScale(1)" class="px-3.5 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah 1 Koin (Kedua Sisi)
+                                </button>
+                                <button onclick="resetScale()" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                        <div id="scale-status-msg" class="p-3.5 rounded-xl bg-blue-50 text-blue-800 text-sm font-medium border border-blue-100">
+                            Timbangan seimbang! Coba hilangkan koin di sebelah kiri agar hanya tersisa kotak <strong>x</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Visualisasi SVG Timbangan -->
+                    <div class="lg:w-1/2 w-full bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 400 260" class="w-full max-w-md h-auto drop-shadow-sm">
+                            <!-- Tiang Penyangga -->
+                            <polygon points="170,240 230,240 205,110 195,110" fill="#475569"/>
+                            <rect x="140" y="235" width="120" height="12" rx="6" fill="#334155"/>
+                            
+                            <!-- Lengan Timbangan (Berputar saat tidak seimbang) -->
+                            <g id="scale-beam-group" class="scale-beam">
+                                <rect x="60" y="106" width="280" height="8" rx="4" fill="#6366f1"/>
+                                <circle cx="200" cy="110" r="10" fill="#312e81"/>
+                                
+                                <!-- Piringan Kiri -->
+                                <g id="left-pan-group">
+                                    <line x1="80" y1="110" x2="55" y2="165" stroke="#94a3b8" stroke-width="2"/>
+                                    <line x1="80" y1="110" x2="105" y2="165" stroke="#94a3b8" stroke-width="2"/>
+                                    <path d="M 35 165 Q 80 180 125 165 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                                    <!-- Kotak X -->
+                                    <rect x="48" y="133" width="32" height="32" rx="6" fill="#4f46e5"/>
+                                    <text x="64" y="154" text-anchor="middle" fill="white" font-weight="bold" font-size="16" font-family="Fira Code">x</text>
+                                    <!-- Koin Kiri Dinamis -->
+                                    <g id="left-coins"></g>
+                                </g>
+
+                                <!-- Piringan Kanan -->
+                                <g id="right-pan-group">
+                                    <line x1="320" y1="110" x2="295" y2="165" stroke="#94a3b8" stroke-width="2"/>
+                                    <line x1="320" y1="110" x2="345" y2="165" stroke="#94a3b8" stroke-width="2"/>
+                                    <path d="M 275 165 Q 320 180 365 165 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                                    <!-- Koin Kanan Dinamis -->
+                                    <g id="right-coins"></g>
+                                </g>
+                            </g>
+                        </svg>
+                        <div class="flex justify-between w-full max-w-xs text-xs font-bold text-slate-500 mt-2">
+                            <span>RUAS KIRI</span>
+                            <span>TANDA (=)</span>
+                            <span>RUAS KANAN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PLSV SATU LANGKAH                                              -->
+        <!-- ===================================================================== -->
+        <section id="tab-satulangkah" class="tab-content space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Level 1: Dasar</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Menyelesaikan PLSV Satu Langkah (Metode Pindah Ruas)</h2>
+                    <p class="text-slate-600 mt-1">
+                        PLSV satu langkah diselesaikan cukup dengan <strong>memindahkan satu bilangan ke ruas seberang</strong> (melewati tanda <span class="math-font font-bold">=</span>) sambil mengubah operasinya menjadi kebalikannya.
+                    </p>
+                </div>
+
+                <!-- Aturan Pindah Ruas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm font-bold text-indigo-600 mb-1">Penjumlahan (+) Pindah Ruas</div>
+                        <div class="text-xs text-slate-600">Tanda <strong>(+)</strong> pindah ruas menjadi <strong>Pengurangan (-)</strong>.</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm font-bold text-rose-600 mb-1">Pengurangan (-) Pindah Ruas</div>
+                        <div class="text-xs text-slate-600">Tanda <strong>(-)</strong> pindah ruas menjadi <strong>Penjumlahan (+)</strong>.</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm font-bold text-emerald-600 mb-1">Perkalian (×) Pindah Ruas</div>
+                        <div class="text-xs text-slate-600">Pengali pindah ruas menjadi <strong>Pembagi (penyebut di bawah)</strong>.</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-sm font-bold text-amber-600 mb-1">Pembagian (Per) Pindah Ruas</div>
+                        <div class="text-xs text-slate-600">Pembagi (di bawah) pindah ruas menjadi <strong>Perkalian (×)</strong>.</div>
+                    </div>
+                </div>
+
+                <!-- 4 Contoh Soal Interaktif Bertahap -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="list-ordered" class="w-5 h-5 text-blue-600"></i>
+                        Contoh Soal & Pembahasan Langkah demi Langkah
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="one-step-examples">
+                        <!-- Diisi melalui JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: PLSV DUA LANGKAH ATAU LEBIH                                    -->
+        <!-- ===================================================================== -->
+        <section id="tab-dualangkah" class="tab-content space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-3 py-1 rounded-full">Level 2: Menengah & Lanjut</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Menyelesaikan PLSV Dua Langkah atau Lebih</h2>
+                    <p class="text-slate-600 mt-1">
+                        Ketika persamaan memiliki lebih dari satu operasi (misalnya perkalian dan penjumlahan sekaligus, tanda kurung, atau variabel di kedua ruas), ikuti urutan strategi berikut:
+                    </p>
+                </div>
+
+                <!-- Strategi Emas 4 Langkah -->
+                <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-5 rounded-2xl border border-indigo-100">
+                    <h3 class="font-bold text-indigo-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="compass" class="w-5 h-5 text-indigo-600"></i>
+                        Urutan Strategi Anti-Bingung:
+                    </h3>
+                    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                        <li class="bg-white p-3.5 rounded-xl shadow-xs border border-indigo-100">
+                            <span class="font-extrabold text-indigo-600 block mb-1">Langkah 1: Buka Kurung</span>
+                            <span class="text-slate-600 text-xs">Jika ada tanda kurung seperti <span class="math-font">2(x + 3)</span>, kalikan ke dalam terlebih dahulu.</span>
+                        </li>
+                        <li class="bg-white p-3.5 rounded-xl shadow-xs border border-indigo-100">
+                            <span class="font-extrabold text-indigo-600 block mb-1">Langkah 2: Pindah Ruas Variabel</span>
+                            <span class="text-slate-600 text-xs">Pindahkan semua suku bervariabel ke <strong>ruas kiri</strong> (ingat tanda + / - berubah).</span>
+                        </li>
+                        <li class="bg-white p-3.5 rounded-xl shadow-xs border border-indigo-100">
+                            <span class="font-extrabold text-indigo-600 block mb-1">Langkah 3: Pindah Ruas Konstanta</span>
+                            <span class="text-slate-600 text-xs">Pindahkan semua bilangan konstanta ke <strong>ruas kanan</strong> (tanda + / - berubah).</span>
+                        </li>
+                        <li class="bg-white p-3.5 rounded-xl shadow-xs border border-indigo-100">
+                            <span class="font-extrabold text-indigo-600 block mb-1">Langkah 4: Pindah Koefisien</span>
+                            <span class="text-slate-600 text-xs">Pindahkan angka pengali di depan variabel ke bawah ruas kanan (menjadi pembagi).</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Contoh Soal 2 Langkah dan Multi Langkah -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-5 h-5 text-purple-600"></i>
+                        Eksplorasi Contoh Soal (Klik tombol "Langkah Berikutnya" untuk melihat prosesnya)
+                    </h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="multi-step-examples">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: PENERAPAN SOAL CERITA                                          -->
+        <!-- ===================================================================== -->
+        <section id="tab-cerita" class="tab-content space-y-8">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Level 3: Aplikasi Nyata</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Menyelesaikan Soal Cerita PLSV</h2>
+                    <p class="text-slate-600 mt-1">
+                        Kunci sukses soal cerita adalah <strong>menerjemahkan kalimat bahasa Indonesia menjadi kalimat matematika</strong>.
+                    </p>
+                </div>
+
+                <!-- Kamus Kata Kunci Matematika -->
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-5">
+                    <h3 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="languages" class="w-5 h-5 text-emerald-600"></i>
+                        Kamus Penerjemah Kalimat ke Matematika
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Suatu bilangan", "Umur Budi", "Harga 1 buku"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ Misalkan dengan x</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Ditambah", "Lebihnya dari", "Bertambah"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ Operasi Penjumlahan (+)</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Dikurangi", "Kurangnya dari", "Selisih"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ Operasi Pengurangan (-)</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Dua kali", "Tiga kali lipat", "Membeli 4 buah"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ Operasi Perkalian (2x, 3x, 4x)</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Adalah", "Hasilnya", "Sama dengan", "Totalnya"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ Tanda Sama Dengan (=)</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                            <span class="text-slate-500 text-xs block">Kata Kunci:</span>
+                            <span class="font-bold text-slate-800">"Keliling persegi panjang"</span>
+                            <span class="block mt-1 math-font text-emerald-700 font-semibold">→ K = 2 × (p + l)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contoh Soal Cerita Lengkap -->
+                <div class="space-y-6" id="word-problem-examples">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 5: KUIS INTERAKTIF                                                -->
+        <!-- ===================================================================== -->
+        <section id="tab-latihan" class="tab-content space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full">Uji Kemampuanmu</span>
+                        <h2 class="text-2xl font-bold text-slate-800 mt-1">Kuis Interaktif PLSV Kelas 7</h2>
+                        <p class="text-slate-600 text-sm">Jawab 6 soal bervariasi (1 langkah, 2 langkah, multi-langkah, dan soal cerita) beserta pembahasannya.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-indigo-50 px-4 py-2.5 rounded-xl border border-indigo-100">
+                        <i data-lucide="trophy" class="w-6 h-6 text-indigo-600"></i>
+                        <div>
+                            <div class="text-xs text-indigo-600 font-semibold">Skor Kamu</div>
+                            <div class="text-xl font-extrabold text-indigo-900" id="quiz-score-display">0 / 6</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Soal Kuis -->
+                <div id="quiz-container" class="space-y-6 mt-6">
+                    <!-- Diisi via JavaScript -->
+                </div>
+
+                <div class="mt-8 pt-5 border-t border-slate-100 flex justify-between items-center">
+                    <p class="text-sm text-slate-500">Selesaikan semua soal untuk melihat hasil akhir belajarmu!</p>
+                    <button onclick="resetQuiz()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center text-sm text-slate-500">
+            <p>Media Pembelajaran Interaktif Matematika Kelas 7 SMP • Persamaan Linear Satu Variabel (PLSV)</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT LOGIKA INTERAKTIF                                              -->
+    <!-- ===================================================================== -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Helper untuk membuat HTML pecahan tegak lurus (atas-bawah)
+        function frac(num, den) {
+            return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+        }
+
+        // -------------------------------------------------------------------------
+        // 1. NAVIGASI TAB
+        // -------------------------------------------------------------------------
+        function switchTab(tabId) {
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Reset semua gaya tombol tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                btn.classList.add('text-white/90', 'hover:bg-white/15');
+            });
+
+            // Aktifkan tab yang dipilih
+            document.getElementById('tab-' + tabId).classList.add('active');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-white/90', 'hover:bg-white/15');
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+        }
+
+        // -------------------------------------------------------------------------
+        // 2. LOGIKA TAB 1: IDENTIFIKASI PLSV & SIMULASI TIMBANGAN
+        // -------------------------------------------------------------------------
+        const identifierData = [
+            { eq: "2x + 5 = 11", isPlsv: true, reason: "✔ PLSV! Memiliki tanda (=), satu variabel (x), dan pangkat tertingginya 1." },
+            { eq: "x² - 4 = 0", isPlsv: false, reason: "✘ Bukan PLSV! Variabel x berpangkat dua (persamaan kuadrat), bukan pangkat 1." },
+            { eq: "3a + 2b = 12", isPlsv: false, reason: "✘ Bukan PLSV! Memiliki dua variabel berbeda (a dan b), sehingga termasuk PLDV." },
+            { eq: "4y - 7 > 9", isPlsv: false, reason: "✘ Bukan PLSV! Menggunakan tanda pertidaksamaan (>), bukan tanda sama dengan (=)." }
+        ];
+
+        function renderIdentifierCards() {
+            const container = document.getElementById('plsv-identifier-cards');
+            if (!container) return;
+            container.innerHTML = identifierData.map((item, idx) => `
+                <button onclick="checkIdentifier(${idx})" class="p-3.5 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition text-center shadow-xs group">
+                    <span class="math-font font-bold text-base text-slate-800 group-hover:text-indigo-700">${item.eq}</span>
+                    <span class="block text-[11px] text-slate-400 mt-1">Klik untuk cek</span>
+                </button>
+            `).join('');
+        }
+
+        function checkIdentifier(idx) {
+            const item = identifierData[idx];
+            const feedbackEl = document.getElementById('identifier-feedback');
+            feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+            if (item.isPlsv) {
+                feedbackEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+            } else {
+                feedbackEl.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            }
+            feedbackEl.innerHTML = `<strong>${item.eq}</strong> → ${item.reason}`;
+        }
+
+        // State Simulasi Timbangan (Persamaan awal: x + 3 = 7)
+        let leftCoins = 3;
+        let rightCoins = 7;
+
+        function renderScale() {
+            const leftCoinsEl = document.getElementById('left-coins');
+            const rightCoinsEl = document.getElementById('right-coins');
+            const eqDisplay = document.getElementById('scale-equation-display');
+            const statusMsg = document.getElementById('scale-status-msg');
+            const beamGroup = document.getElementById('scale-beam-group');
+
+            if (!leftCoinsEl || !rightCoinsEl) return;
+
+            // Gambar koin di piringan kiri (sebelah kotak x)
+            let leftSvg = '';
+            for (let i = 0; i < leftCoins; i++) {
+                const col = i % 2;
+                const row = Math.floor(i / 2);
+                const cx = 92 + col * 16;
+                const cy = 157 - row * 14;
+                leftSvg += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>`;
+            }
+            leftCoinsEl.innerHTML = leftSvg;
+
+            // Gambar koin di piringan kanan
+            let rightSvg = '';
+            for (let i = 0; i < rightCoins; i++) {
+                const col = i % 4;
+                const row = Math.floor(i / 4);
+                const cx = 294 + col * 17;
+                const cy = 157 - row * 14;
+                rightSvg += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>`;
+            }
+            rightCoinsEl.innerHTML = rightSvg;
+
+            // Update teks persamaan
+            eqDisplay.textContent = leftCoins > 0 ? `x + ${leftCoins} = ${rightCoins}` : `x = ${rightCoins}`;
+
+            // Kemiringan timbangan (selalu seimbang jika aksi dilakukan pada kedua ruas)
+            const diff = (4 + leftCoins) - rightCoins;
+            const angle = Math.max(-12, Math.min(12, diff * -3));
+            beamGroup.style.transform = `rotate(${angle}deg)`;
+
+            if (leftCoins === 0 && rightCoins === 4) {
+                statusMsg.className = "p-3.5 rounded-xl bg-emerald-50 text-emerald-900 text-sm font-semibold border border-emerald-200";
+                statusMsg.innerHTML = `🎉 <strong>Berhasil!</strong> Di ruas kiri hanya tersisa kotak <strong>x</strong>, dan di ruas kanan ada <strong>4 koin</strong>. Jadi, <strong>x = 4</strong> (sama dengan pindah ruas: x = 7 - 3 = 4)!`;
+            } else {
+                statusMsg.className = "p-3.5 rounded-xl bg-blue-50 text-blue-800 text-sm font-medium border border-blue-100";
+                statusMsg.innerHTML = `Timbangan seimbang! Tersisa <strong>${leftCoins} koin</strong> di ruas kiri dan <strong>${rightCoins} koin</strong> di ruas kanan.`;
+            }
+        }
+
+        function updateScale(delta) {
+            if (leftCoins + delta < 0 || rightCoins + delta < 0) {
+                const statusMsg = document.getElementById('scale-status-msg');
+                statusMsg.className = "p-3.5 rounded-xl bg-amber-50 text-amber-900 text-sm font-medium border border-amber-200";
+                statusMsg.innerHTML = `⚠️ Koin di piringan kiri tidak cukup untuk dikurangi sebanyak itu!`;
+                return;
+            }
+            if (leftCoins + delta > 8 || rightCoins + delta > 12) return;
+            leftCoins += delta;
+            rightCoins += delta;
+            renderScale();
+        }
+
+        function resetScale() {
+            leftCoins = 3;
+            rightCoins = 7;
+            renderScale();
+        }
+
+        // -------------------------------------------------------------------------
+        // 3. DATA & RENDER TAB 2: PLSV 1 LANGKAH (METODE PINDAH RUAS)
+        // -------------------------------------------------------------------------
+        const oneStepData = [
+            {
+                badge: "Operasi Penjumlahan (+)",
+                color: "indigo",
+                question: "Tentukan nilai x dari:  x + 8 = 15",
+                steps: [
+                    { desc: "Identifikasi bilangan di ruas kiri:", math: "x + 8 = 15 (+8 berada di ruas kiri)" },
+                    { desc: "Pindahkan +8 ke ruas kanan (berubah menjadi -8):", math: "x = 15 - 8" },
+                    { desc: "Hitung hasilnya:", math: "x = 7" }
+                ],
+                check: "Cek jawaban: 7 + 8 = 15 (Benar!)"
+            },
+            {
+                badge: "Operasi Pengurangan (-)",
+                color: "rose",
+                question: "Tentukan nilai y dari:  y - 6 = 11",
+                steps: [
+                    { desc: "Identifikasi bilangan di ruas kiri:", math: "y - 6 = 11 (-6 berada di ruas kiri)" },
+                    { desc: "Pindahkan -6 ke ruas kanan (berubah menjadi +6):", math: "y = 11 + 6" },
+                    { desc: "Hitung hasilnya:", math: "y = 17" }
+                ],
+                check: "Cek jawaban: 17 - 6 = 11 (Benar!)"
+            },
+            {
+                badge: "Operasi Perkalian (×)",
+                color: "emerald",
+                question: "Tentukan nilai a dari:  4a = 28",
+                steps: [
+                    { desc: "Ingat: 4a artinya 4 × a:", math: "4 × a = 28" },
+                    { desc: "Pindahkan pengali 4 ke ruas kanan menjadi pembagi (di bawah):", math: `a = ${frac(28, 4)}` },
+                    { desc: "Hitung hasilnya:", math: "a = 7" }
+                ],
+                check: "Cek jawaban: 4 × 7 = 28 (Benar!)"
+            },
+            {
+                badge: "Operasi Pembagian (Pecahan)",
+                color: "amber",
+                question: `Tentukan nilai m dari:  ${frac('m', 5)} = 6`,
+                steps: [
+                    { desc: `Ingat: ${frac('m', 5)} artinya m dibagi 5:`, math: `${frac('m', 5)} = 6` },
+                    { desc: "Pindahkan pembagi 5 ke ruas kanan menjadi perkalian (× 5):", math: "m = 6 × 5" },
+                    { desc: "Hitung hasilnya:", math: "m = 30" }
+                ],
+                check: `Cek jawaban: ${frac(30, 5)} = 6 (Benar!)`
+            }
+        ];
+
+        function renderOneStepExamples() {
+            const container = document.getElementById('one-step-examples');
+            container.innerHTML = oneStepData.map((item, index) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-${item.color}-100 text-${item.color}-700">${item.badge}</span>
+                        <h4 class="math-font font-bold text-lg text-slate-800 mt-3 mb-4 bg-white p-3 rounded-xl border border-slate-200">${item.question}</h4>
+                        <div id="onestep-steps-${index}" class="space-y-2.5 hidden">
+                            ${item.steps.map((st, sIdx) => `
+                                <div class="bg-white p-3 rounded-xl border border-slate-200 text-sm">
+                                    <span class="text-xs font-bold text-slate-400 block">Langkah ${sIdx + 1}: ${st.desc}</span>
+                                    <span class="math-font font-bold text-indigo-700">${st.math}</span>
+                                </div>
+                            `).join('')}
+                            <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+                                ✔ ${item.check}
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="toggleOneStep(${index}, this)" class="mt-4 w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4"></i> Lihat Pembahasan
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleOneStep(idx, btn) {
+            const el = document.getElementById(`onestep-steps-${idx}`);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i> Sembunyikan Pembahasan`;
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i> Lihat Pembahasan`;
+            }
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. DATA & RENDER TAB 3: PLSV 2 LANGKAH ATAU LEBIH (METODE PINDAH RUAS)
+        // -------------------------------------------------------------------------
+        const multiStepData = [
+            {
+                title: "Contoh 1: PLSV 2 Langkah (Perkalian & Penjumlahan)",
+                equation: "3x + 4 = 19",
+                steps: [
+                    { label: "Pindahkan konstanta +4 ke ruas kanan menjadi -4:", math: "3x = 19 - 4  →  3x = 15" },
+                    { label: "Pindahkan pengali 3 ke ruas kanan menjadi pembagi:", math: `x = ${frac(15, 3)}  →  x = 5` },
+                    { label: "Kesimpulan & Pembuktian:", math: "Nilai x = 5. Cek: 3(5) + 4 = 15 + 4 = 19 (Cocok!)" }
+                ]
+            },
+            {
+                title: "Contoh 2: PLSV 2 Langkah (Pecahan & Pengurangan)",
+                equation: `${frac('x', 2)} - 5 = 3`,
+                steps: [
+                    { label: "Pindahkan -5 ke ruas kanan menjadi +5:", math: `${frac('x', 2)} = 3 + 5  →  ${frac('x', 2)} = 8` },
+                    { label: "Pindahkan pembagi 2 ke ruas kanan menjadi perkalian (× 2):", math: "x = 8 × 2  →  x = 16" },
+                    { label: "Kesimpulan & Pembuktian:", math: `Nilai x = 16. Cek: ${frac(16, 2)} - 5 = 8 - 5 = 3 (Cocok!)` }
+                ]
+            },
+            {
+                title: "Contoh 3: Variabel di Kedua Ruas (3 Langkah)",
+                equation: "5x - 7 = 2x + 11",
+                steps: [
+                    { label: "Pindahkan +2x ke ruas kiri menjadi -2x, dan -7 ke ruas kanan menjadi +7:", math: "5x - 2x = 11 + 7" },
+                    { label: "Sederhanakan masing-masing ruas:", math: "3x = 18" },
+                    { label: "Pindahkan pengali 3 ke ruas kanan menjadi pembagi:", math: `x = ${frac(18, 3)}  →  x = 6` }
+                ]
+            },
+            {
+                title: "Contoh 4: Menggunakan Tanda Kurung (Multi Langkah)",
+                equation: "3(x - 2) + 4 = 19",
+                steps: [
+                    { label: "Buka kurung dengan sifat distributif (3 × x dan 3 × -2):", math: "3x - 6 + 4 = 19" },
+                    { label: "Sederhanakan bilangan di ruas kiri (-6 + 4 = -2):", math: "3x - 2 = 19" },
+                    { label: "Pindahkan -2 ke ruas kanan menjadi +2:", math: "3x = 19 + 2  →  3x = 21" },
+                    { label: "Pindahkan pengali 3 ke ruas kanan menjadi pembagi:", math: `x = ${frac(21, 3)}  →  x = 7` }
+                ]
+            }
+        ];
+
+        const multiStepProgress = [0, 0, 0, 0];
+
+        function renderMultiStepExamples() {
+            const container = document.getElementById('multi-step-examples');
+            container.innerHTML = multiStepData.map((item, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-purple-700 bg-purple-100 px-2.5 py-1 rounded-full">${item.title}</span>
+                        <div class="math-font font-extrabold text-xl text-slate-800 mt-3 mb-4 bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                            ${item.equation}
+                        </div>
+                        <div id="multistep-list-${idx}" class="space-y-2.5">
+                            <p class="text-xs text-slate-400 italic text-center py-2">Klik tombol di bawah untuk memunculkan langkah penyelesaian satu per satu.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="nextMultiStep(${idx})" id="btn-next-multi-${idx}" class="flex-1 py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="play" class="w-4 h-4"></i> Tampilkan Langkah 1
+                        </button>
+                        <button onclick="resetMultiStep(${idx})" class="py-2.5 px-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm transition" title="Ulangi">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function nextMultiStep(idx) {
+            const item = multiStepData[idx];
+            const currentStep = multiStepProgress[idx];
+            if (currentStep >= item.steps.length) return;
+
+            const listEl = document.getElementById(`multistep-list-${idx}`);
+            if (currentStep === 0) listEl.innerHTML = '';
+
+            const stepData = item.steps[currentStep];
+            listEl.innerHTML += `
+                <div class="bg-white p-3 rounded-xl border-l-4 border-purple-500 shadow-xs text-sm animate-[fadeIn_0.3s_ease-out]">
+                    <span class="text-xs font-bold text-purple-700 block">Langkah ${currentStep + 1}: ${stepData.label}</span>
+                    <span class="math-font font-bold text-slate-800 mt-1 block">${stepData.math}</span>
+                </div>
+            `;
+
+            multiStepProgress[idx]++;
+            const btn = document.getElementById(`btn-next-multi-${idx}`);
+            if (multiStepProgress[idx] < item.steps.length) {
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Tampilkan Langkah ${multiStepProgress[idx] + 1}`;
+            } else {
+                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> Selesai!`;
+                btn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+                btn.classList.add('bg-emerald-600');
+            }
+            lucide.createIcons();
+        }
+
+        function resetMultiStep(idx) {
+            multiStepProgress[idx] = 0;
+            const listEl = document.getElementById(`multistep-list-${idx}`);
+            listEl.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-2">Klik tombol di bawah untuk memunculkan langkah penyelesaian satu per satu.</p>`;
+            const btn = document.getElementById(`btn-next-multi-${idx}`);
+            btn.className = "flex-1 py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-1.5";
+            btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Tampilkan Langkah 1`;
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. DATA & RENDER TAB 4: SOAL CERITA
+        // -------------------------------------------------------------------------
+        const wordProblems = [
+            {
+                category: "Cerita 1: Belanja Alat Tulis (PLSV 2 Langkah)",
+                story: "Rani pergi ke koperasi sekolah untuk membeli <strong>4 buah buku tulis</strong> dengan harga yang sama. Selain itu, Rani juga membeli <strong>1 buah penggaris seharga Rp3.000</strong>. Jika total uang yang harus dibayar Rani adalah <strong>Rp23.000</strong>, berapakah harga 1 buah buku tulis?",
+                pemisalan: "Misalkan harga 1 buah buku tulis = x",
+                model: "4x + 3.000 = 23.000",
+                penyelesaian: [
+                    "4x + 3.000 = 23.000",
+                    "4x = 23.000 - 3.000  (pindahkan +3.000 ke ruas kanan menjadi -3.000)",
+                    "4x = 20.000",
+                    `x = ${frac('20.000', 4)}  (pindahkan pengali 4 ke ruas kanan menjadi pembagi)`,
+                    "x = 5.000"
+                ],
+                kesimpulan: "Jadi, harga 1 buah buku tulis adalah Rp5.000."
+            },
+            {
+                category: "Cerita 2: Keliling Persegi Panjang (PLSV Multi Langkah)",
+                story: "Sebuah taman berbentuk persegi panjang memiliki ukuran panjang <strong>(2x + 4) meter</strong> dan lebar <strong>(x + 1) meter</strong>. Jika keliling taman tersebut adalah <strong>40 meter</strong>, tentukan nilai x serta panjang dan lebar taman sebenarnya!",
+                pemisalan: "Diketahui: p = (2x + 4), l = (x + 1), dan Keliling (K) = 40",
+                model: "2 × (p + l) = 40  →  2((2x + 4) + (x + 1)) = 40",
+                penyelesaian: [
+                    "Sederhanakan bagian dalam kurung terlebih dahulu: (2x + x) + (4 + 1) = 3x + 5",
+                    "Persamaan menjadi: 2(3x + 5) = 40",
+                    "Kalikan 2 ke dalam kurung: 6x + 10 = 40",
+                    "Pindahkan +10 ke ruas kanan menjadi -10: 6x = 40 - 10  →  6x = 30",
+                    `Pindahkan pengali 6 ke ruas kanan menjadi pembagi: x = ${frac(30, 6)}  →  x = 5`
+                ],
+                kesimpulan: "Nilai x = 5. Maka Panjang = 2(5) + 4 = 14 meter, dan Lebar = 5 + 1 = 6 meter."
+            },
+            {
+                category: "Cerita 3: Tebak Bilangan & Umur (PLSV 2 Langkah)",
+                story: "Umur Kakak saat ini adalah <strong>3 kali umur Adik</strong>. Jika <strong>selisih umur mereka berdua adalah 12 tahun</strong>, berapakah umur Adik saat ini?",
+                pemisalan: "Misalkan umur Adik = x tahun, maka umur Kakak = 3x tahun.",
+                model: "Selisih umur = Umur Kakak - Umur Adik  →  3x - x = 12",
+                penyelesaian: [
+                    "3x - x = 12",
+                    "Sederhanakan suku sejenis (3x - 1x = 2x): 2x = 12",
+                    `Pindahkan pengali 2 ke ruas kanan menjadi pembagi: x = ${frac(12, 2)}`,
+                    "x = 6"
+                ],
+                kesimpulan: "Jadi, umur Adik saat ini adalah 6 tahun (dan umur Kakak 3 × 6 = 18 tahun)."
+            }
+        ];
+
+        function renderWordProblems() {
+            const container = document.getElementById('word-problem-examples');
+            container.innerHTML = wordProblems.map((wp, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">${wp.category}</span>
+                        <button onclick="toggleWordProblem(${idx}, this)" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-xl border border-indigo-200 shadow-xs transition">
+                            <i data-lucide="book-open-check" class="w-4 h-4"></i> Buka Langkah Penyelesaian
+                        </button>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed bg-white p-4 rounded-xl border border-slate-200 text-base">
+                        "${wp.story}"
+                    </p>
+                    <div id="wp-solution-${idx}" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="space-y-3">
+                            <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-100">
+                                <span class="text-xs font-bold text-blue-800 uppercase block mb-1">1. Pemisalan Variabel</span>
+                                <p class="text-sm text-blue-900 font-medium">${wp.pemisalan}</p>
+                            </div>
+                            <div class="bg-purple-50 p-3.5 rounded-xl border border-purple-100">
+                                <span class="text-xs font-bold text-purple-800 uppercase block mb-1">2. Model Matematika (PLSV)</span>
+                                <p class="math-font text-sm text-purple-900 font-bold">${wp.model}</p>
+                            </div>
+                            <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200">
+                                <span class="text-xs font-bold text-emerald-800 uppercase block mb-1">4. Kesimpulan Jawaban</span>
+                                <p class="text-sm text-emerald-900 font-bold">${wp.kesimpulan}</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-500 uppercase block mb-2">3. Proses Perhitungan PLSV</span>
+                            <ul class="space-y-2">
+                                ${wp.penyelesaian.map(step => `
+                                    <li class="math-font text-xs sm:text-sm bg-slate-50 p-2 rounded-lg border border-slate-100 text-slate-800">${step}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function toggleWordProblem(idx, btn) {
+            const el = document.getElementById(`wp-solution-${idx}`);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="chevron-up" class="w-4 h-4"></i> Tutup Pembahasan`;
+            } else {
+                el.classList.add('hidden');
+                btn.innerHTML = `<i data-lucide="book-open-check" class="w-4 h-4"></i> Buka Langkah Penyelesaian`;
+            }
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. DATA & LOGIKA TAB 5: KUIS INTERAKTIF
+        // -------------------------------------------------------------------------
+        const quizQuestions = [
+            {
+                type: "PLSV 1 Langkah",
+                q: "Tentukan nilai x yang memenuhi persamaan:  x - 9 = 14",
+                options: ["x = 5", "x = 23", "x = -5", "x = 126"],
+                correct: 1,
+                explanation: "Pindahkan -9 ke ruas kanan menjadi +9: x = 14 + 9 → x = 23."
+            },
+            {
+                type: "PLSV 1 Langkah (Pecahan)",
+                q: `Tentukan nilai p yang memenuhi persamaan:  ${frac('p', 4)} = -7`,
+                options: ["p = -28", "p = -3", "p = 28", "p = -11"],
+                correct: 0,
+                explanation: "Pindahkan pembagi 4 ke ruas kanan menjadi perkalian (× 4): p = -7 × 4 → p = -28."
+            },
+            {
+                type: "PLSV 2 Langkah",
+                q: "Penyelesaian dari persamaan  4x - 5 = 19  adalah...",
+                options: [`x = ${frac(7, 2)}`, "x = 6", "x = 24", "x = 4"],
+                correct: 1,
+                explanation: `Pindahkan -5 ke ruas kanan → 4x = 19 + 5 → 4x = 24. Pindahkan pengali 4 → x = ${frac(24, 4)} = 6.`
+            },
+            {
+                type: "PLSV Multi Langkah",
+                q: "Nilai x yang memenuhi  7x + 3 = 3x + 23  adalah...",
+                options: ["x = 5", "x = 2", `x = ${frac(13, 5)}`, "x = 20"],
+                correct: 0,
+                explanation: `Pindahkan +3x ke kiri dan +3 ke kanan → 7x - 3x = 23 - 3 → 4x = 20 → x = ${frac(20, 4)} = 5.`
+            },
+            {
+                type: "PLSV Tanda Kurung",
+                q: "Tentukan nilai y dari persamaan:  2(y + 4) = 18",
+                options: ["y = 7", "y = 11", "y = 5", "y = 14"],
+                correct: 2,
+                explanation: `Buka kurung: 2y + 8 = 18. Pindahkan +8 ke kanan → 2y = 18 - 8 → 2y = 10 → y = ${frac(10, 2)} = 5.`
+            },
+            {
+                type: "Soal Cerita PLSV",
+                q: "Jumlah dua bilangan berurutan adalah 35. Jika bilangan terkecil dimisalkan x, maka bilangan terbesarnya adalah...",
+                options: ["17", "18", "19", "16"],
+                correct: 1,
+                explanation: `Dua bilangan berurutan: x dan (x + 1). Persamaan: x + (x + 1) = 35 → 2x + 1 = 35. Pindahkan +1 ke kanan → 2x = 34 → x = ${frac(34, 2)} = 17. Bilangan terbesar = 17 + 1 = 18.`
+            }
+        ];
+
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3" id="quiz-card-${qIdx}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">Soal ${qIdx + 1} • ${item.type}</span>
+                        <span id="quiz-badge-${qIdx}" class="text-xs font-bold hidden"></span>
+                    </div>
+                    <p class="font-bold text-slate-800 text-base">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        ${item.options.map((opt, optIdx) => `
+                            <button onclick="selectQuizOption(${qIdx}, ${optIdx})" id="opt-${qIdx}-${optIdx}" class="quiz-opt-${qIdx} text-left p-3 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 font-medium text-sm transition flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold inline-flex items-center justify-center">${String.fromCharCode(65 + optIdx)}</span>
+                                <span class="math-font">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-exp-${qIdx}" class="hidden p-3 rounded-xl text-sm mt-2"></div>
+                </div>
+            `).join('');
+        }
+
+        function selectQuizOption(qIdx, optIdx) {
+            // Cegah menjawab ulang soal yang sudah dijawab
+            if (userAnswers[qIdx] !== null) return;
+            userAnswers[qIdx] = optIdx;
+
+            const qData = quizQuestions[qIdx];
+            const isCorrect = optIdx === qData.correct;
+
+            // Nonaktifkan semua tombol opsi pada soal ini
+            document.querySelectorAll(`.quiz-opt-${qIdx}`).forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-indigo-50');
+                if (idx === qData.correct) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                } else if (idx === optIdx && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                }
+            });
+
+            // Tampilkan badge & pembahasan
+            const badge = document.getElementById(`quiz-badge-${qIdx}`);
+            const exp = document.getElementById(`quiz-exp-${qIdx}`);
+            badge.classList.remove('hidden');
+            exp.classList.remove('hidden');
+
+            if (isCorrect) {
+                badge.textContent = "✔ Benar";
+                badge.className = "text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full";
+                exp.className = "p-3 rounded-xl text-sm mt-2 bg-emerald-50 text-emerald-900 border border-emerald-200";
+                exp.innerHTML = `<strong>Mantap!</strong> ${qData.explanation}`;
+            } else {
+                badge.textContent = "✘ Kurang Tepat";
+                badge.className = "text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full";
+                exp.className = "p-3 rounded-xl text-sm mt-2 bg-rose-50 text-rose-900 border border-rose-200";
+                exp.innerHTML = `<strong>Pembahasan:</strong> ${qData.explanation}`;
+            }
+
+            // Update skor
+            const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].correct ? 1 : 0), 0);
+            document.getElementById('quiz-score-display').textContent = `${score} / ${quizQuestions.length}`;
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('quiz-score-display').textContent = `0 / ${quizQuestions.length}`;
+            renderQuiz();
+        }
+
+        // Jalankan semua render saat halaman dimuat
+        window.onload = function() {
+            renderIdentifierCards();
+            renderScale();
+            renderOneStepExamples();
+            renderMultiStepExamples();
+            renderWordProblems();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

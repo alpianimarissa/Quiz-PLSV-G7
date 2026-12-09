@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif 30 Soal PLSV - Matematika Kelas 7 SMP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CSS & JS untuk penulisan matematika standar -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Penyesuaian ukuran font KaTeX agar menyatu proporsional dengan teks */
+        .katex {
+            font-size: 1.08em;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-question {
+            animation: fadeSlide 0.25s ease-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Utama (Tema senada dengan Materi Interaktif PLSV) -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+                    <i data-lucide="award" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Matematika Kelas 7 SMP</span>
+                        <span id="save-indicator" class="text-[11px] font-medium bg-emerald-500/30 border border-emerald-200/40 px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> Tersimpan Otomatis
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">Kuis Interaktif PLSV (30 Soal)</h1>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas Header -->
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-xl text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-blue-100 font-semibold">Terjawab</div>
+                    <div class="text-lg font-extrabold" id="header-answered">0 / 30</div>
+                </div>
+                <div class="bg-white text-indigo-700 px-4 py-2 rounded-xl text-center shadow-sm">
+                    <div class="text-[11px] uppercase tracking-wider text-indigo-500 font-bold">Skor Benar</div>
+                    <div class="text-lg font-extrabold" id="header-score">0</div>
+                </div>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-indigo-900/40 h-1.5">
+            <div id="quiz-progress-bar" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Kolom Kiri (8 Kolom): Area Soal Aktif -->
+            <div class="lg:col-span-8 space-y-5">
+                <!-- Kartu Soal -->
+                <div id="active-question-card" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 animate-question">
+                    <!-- Diisi oleh JavaScript -->
+                </div>
+
+                <!-- Tombol Navigasi Bawah Soal -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Soal Sebelumnya
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="jumpToUnanswered()" class="px-3.5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5" title="Lompat ke soal yang belum diisi">
+                            <i data-lucide="compass" class="w-4 h-4"></i> Ke Belum Dijawab
+                        </button>
+                        <button onclick="nextQuestion()" id="btn-next" class="px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+                            Soal Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan (4 Kolom): Panel Navigasi Nomor Soal & Ringkasan -->
+            <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                        <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <i data-lucide="grid" class="w-4 h-4 text-indigo-600"></i>
+                            Navigasi Nomor Soal
+                        </h2>
+                        <span class="text-xs font-semibold text-slate-500" id="nav-current-label">No. 1 dari 30</span>
+                    </div>
+
+                    <!-- Grid 30 Nomor Soal -->
+                    <div id="question-nav-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-2">
+                        <!-- Diisi oleh JavaScript -->
+                    </div>
+
+                    <!-- Legenda Warna -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-md bg-emerald-500 inline-block"></span>
+                            <span>Benar (<strong id="stat-correct">0</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-md bg-rose-500 inline-block"></span>
+                            <span>Salah (<strong id="stat-wrong">0</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-md bg-slate-100 border border-slate-300 inline-block"></span>
+                            <span>Belum (<strong id="stat-unanswered">30</strong>)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-md border-2 border-indigo-600 bg-indigo-50 inline-block"></span>
+                            <span>Aktif</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Hasil Akhir & Reset -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+                        <button onclick="showSummaryModal()" class="w-full py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Lihat Rekap Nilai Akhir
+                        </button>
+                        <button onclick="openResetModal()" class="w-full py-2 px-4 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 font-semibold text-xs rounded-xl border border-slate-200 hover:border-rose-200 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Semua Jawaban
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500">
+            <p>Kuis Interaktif Matematika Kelas 7 SMP • Persamaan Linear Satu Variabel (Metode Pindah Ruas)</p>
+        </div>
+    </footer>
+
+    <!-- Modal Rekap Nilai Akhir -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 animate-question">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto">
+                    <i data-lucide="trophy" class="w-9 h-9"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-800">Rekap Hasil Kuis PLSV</h3>
+                <p class="text-sm text-slate-500" id="summary-subtitle">Ringkasan pengerjaan 30 soalmu</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-5 border border-indigo-100 text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Nilai Akhir</div>
+                <div class="text-5xl font-extrabold text-indigo-900 my-1" id="modal-final-score">0</div>
+                <div class="text-xs font-semibold text-slate-600" id="modal-grade-text">Terus berlatih!</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center text-sm">
+                <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                    <span class="block text-xs text-emerald-700 font-semibold">Benar</span>
+                    <span class="text-xl font-extrabold text-emerald-800" id="modal-correct-count">0</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                    <span class="block text-xs text-rose-700 font-semibold">Salah</span>
+                    <span class="text-xl font-extrabold text-rose-800" id="modal-wrong-count">0</span>
+                </div>
+                <div class="bg-slate-100 border border-slate-200 p-3 rounded-xl">
+                    <span class="block text-xs text-slate-600 font-semibold">Kosong</span>
+                    <span class="text-xl font-extrabold text-slate-700" id="modal-empty-count">30</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeSummaryModal()" class="flex-1 py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm rounded-xl transition">
+                    Kembali ke Soal
+                </button>
+                <button onclick="closeSummaryModal(); openResetModal();" class="py-2.5 px-4 bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold text-sm rounded-xl transition">
+                    Ulangi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Reset (Pengganti confirm() bawaan browser) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4 animate-question">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="bg-rose-100 p-2.5 rounded-xl">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Ulangi Kuis dari Awal?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Semua jawaban yang tersimpan akan dihapus dan skor kembali menjadi 0. Apakah kamu yakin ingin mereset kuis ini?
+            </p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    Batal
+                </button>
+                <button onclick="confirmResetQuiz()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+                    Ya, Hapus & Ulangi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper fungsi untuk merender seluruh ekspresi KaTeX ($...$ dan $$...$$) pada elemen
+        function renderMath(targetEl = document.body) {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(targetEl, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // =========================================================================
+        // BANK 30 SOAL PLSV KELAS 7 SMP (FORMAT PENULISAN KATEX)
+        // Kunci jawaban didistribusikan secara acak dan seimbang:
+        // Opsi A (index 0): 8 soal | Opsi B (index 1): 7 soal
+        // Opsi C (index 2): 8 soal | Opsi D (index 3): 7 soal
+        // =========================================================================
+        const quizBank = [
+            // --- BAGIAN 1: PLSV SATU LANGKAH (Soal 1 - 8) ---
+            {
+                category: "PLSV 1 Langkah",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $x + 13 = 21$.",
+                options: [
+                    "$x = 34$",
+                    "$x = 7$",
+                    "$x = 8$",
+                    "$x = 9$"
+                ],
+                correct: 2, // C
+                explanation: "Pindahkan $+13$ ke ruas kanan menjadi $-13$: $x = 21 - 13 \\rightarrow$ <strong>$x = 8$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah",
+                question: "Tentukan nilai $a$ yang memenuhi persamaan $a - 14 = -5$.",
+                options: [
+                    "$a = 9$",
+                    "$a = -19$",
+                    "$a = -9$",
+                    "$a = 19$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan $-14$ ke ruas kanan menjadi $+14$: $a = -5 + 14 \\rightarrow$ <strong>$a = 9$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah",
+                question: "Tentukan nilai $n$ yang memenuhi persamaan $19 + n = 11$.",
+                options: [
+                    "$n = 8$",
+                    "$n = 30$",
+                    "$n = -30$",
+                    "$n = -8$"
+                ],
+                correct: 3, // D
+                explanation: "Pindahkan $+19$ ke ruas kanan menjadi $-19$: $n = 11 - 19 \\rightarrow$ <strong>$n = -8$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah",
+                question: "Tentukan nilai $y$ yang memenuhi persamaan $-6y = 42$.",
+                options: [
+                    "$y = 7$",
+                    "$y = -7$",
+                    "$y = 36$",
+                    "$y = -8$"
+                ],
+                correct: 1, // B
+                explanation: "Pindahkan pengali $-6$ ke ruas kanan menjadi pembagi (penyebut): $y = \\dfrac{42}{-6} \\rightarrow$ <strong>$y = -7$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah",
+                question: "Tentukan nilai $p$ yang memenuhi persamaan $8p = -56$.",
+                options: [
+                    "$p = 7$",
+                    "$p = -8$",
+                    "$p = 8$",
+                    "$p = -7$"
+                ],
+                correct: 3, // D
+                explanation: "Pindahkan pengali $8$ ke ruas kanan menjadi pembagi: $p = \\dfrac{-56}{8} \\rightarrow$ <strong>$p = -7$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah (Pecahan)",
+                question: "Tentukan nilai $k$ yang memenuhi persamaan $\\dfrac{k}{7} = -4$.",
+                options: [
+                    "$k = -28$",
+                    "$k = -11$",
+                    "$k = 28$",
+                    "$k = 3$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan pembagi $7$ ke ruas kanan menjadi perkalian ($\\times 7$): $k = -4 \\times 7 \\rightarrow$ <strong>$k = -28$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah (Pecahan)",
+                question: "Tentukan nilai $m$ yang memenuhi persamaan $-\\dfrac{m}{5} = 6$.",
+                options: [
+                    "$m = 30$",
+                    "$m = -30$",
+                    "$m = 11$",
+                    "$m = -11$"
+                ],
+                correct: 1, // B
+                explanation: "Pindahkan pembagi $-5$ ke ruas kanan menjadi perkalian ($\\times (-5)$): $m = 6 \\times (-5) \\rightarrow$ <strong>$m = -30$</strong>."
+            },
+            {
+                category: "PLSV 1 Langkah (Pecahan)",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $\\dfrac{2}{3}x = 12$.",
+                options: [
+                    "$x = 8$",
+                    "$x = 15$",
+                    "$x = 18$",
+                    "$x = 24$"
+                ],
+                correct: 2, // C
+                explanation: "Pindahkan pembagi $3$ menjadi pengali dan pengali $2$ menjadi pembagi: $x = \\dfrac{12 \\times 3}{2} = \\dfrac{36}{2} \\rightarrow$ <strong>$x = 18$</strong>."
+            },
+
+            // --- BAGIAN 2: PLSV DUA LANGKAH (Soal 9 - 17) ---
+            {
+                category: "PLSV 2 Langkah",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $5x + 7 = 32$.",
+                options: [
+                    "$x = 5$",
+                    "$x = 6$",
+                    "$x = 7$",
+                    "$x = 4$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan $+7$ ke kanan $\\rightarrow 5x = 32 - 7 \\rightarrow 5x = 25$. Pindahkan pengali $5$ ke bawah $\\rightarrow x = \\dfrac{25}{5} \\rightarrow$ <strong>$x = 5$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah",
+                question: "Tentukan nilai $p$ yang memenuhi persamaan $6p - 9 = 27$.",
+                options: [
+                    "$p = 3$",
+                    "$p = 5$",
+                    "$p = 4$",
+                    "$p = 6$"
+                ],
+                correct: 3, // D
+                explanation: "Pindahkan $-9$ ke kanan $\\rightarrow 6p = 27 + 9 \\rightarrow 6p = 36$. Pindahkan pengali $6$ ke bawah $\\rightarrow p = \\dfrac{36}{6} \\rightarrow$ <strong>$p = 6$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $17 - 3x = 2$.",
+                options: [
+                    "$x = -5$",
+                    "$x = 5$",
+                    "$x = 6$",
+                    "$x = -6$"
+                ],
+                correct: 1, // B
+                explanation: "Pindahkan $+17$ ke kanan $\\rightarrow -3x = 2 - 17 \\rightarrow -3x = -15$. Pindahkan pengali $-3$ ke bawah $\\rightarrow x = \\dfrac{-15}{-3} \\rightarrow$ <strong>$x = 5$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah",
+                question: "Tentukan nilai $y$ yang memenuhi persamaan $8y + 11 = -13$.",
+                options: [
+                    "$y = 3$",
+                    "$y = -2$",
+                    "$y = -3$",
+                    "$y = 2$"
+                ],
+                correct: 2, // C
+                explanation: "Pindahkan $+11$ ke kanan $\\rightarrow 8y = -13 - 11 \\rightarrow 8y = -24$. Pindahkan pengali $8$ ke bawah $\\rightarrow y = \\dfrac{-24}{8} \\rightarrow$ <strong>$y = -3$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah",
+                question: "Tentukan nilai $k$ yang memenuhi persamaan $-4k + 9 = 25$.",
+                options: [
+                    "$k = -4$",
+                    "$k = 4$",
+                    "$k = -8$",
+                    "$k = 8$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan $+9$ ke kanan $\\rightarrow -4k = 25 - 9 \\rightarrow -4k = 16$. Pindahkan pengali $-4$ ke bawah $\\rightarrow k = \\dfrac{16}{-4} \\rightarrow$ <strong>$k = -4$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah (Pecahan)",
+                question: "Tentukan nilai $n$ yang memenuhi persamaan $\\dfrac{n}{3} + 4 = 9$.",
+                options: [
+                    "$n = 39$",
+                    "$n = 5$",
+                    "$n = 15$",
+                    "$n = 27$"
+                ],
+                correct: 2, // C
+                explanation: "Pindahkan $+4$ ke kanan $\\rightarrow \\dfrac{n}{3} = 9 - 4 \\rightarrow \\dfrac{n}{3} = 5$. Pindahkan pembagi $3$ menjadi pengali $\\rightarrow n = 5 \\times 3 \\rightarrow$ <strong>$n = 15$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah (Pecahan)",
+                question: "Tentukan nilai $y$ yang memenuhi persamaan $\\dfrac{y}{4} - 3 = -1$.",
+                options: [
+                    "$y = -16$",
+                    "$y = 8$",
+                    "$y = -8$",
+                    "$y = 16$"
+                ],
+                correct: 1, // B
+                explanation: "Pindahkan $-3$ ke kanan $\\rightarrow \\dfrac{y}{4} = -1 + 3 \\rightarrow \\dfrac{y}{4} = 2$. Pindahkan pembagi $4$ menjadi pengali $\\rightarrow y = 2 \\times 4 \\rightarrow$ <strong>$y = 8$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah (Pecahan)",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $\\dfrac{2x + 4}{3} = 6$.",
+                options: [
+                    "$x = 11$",
+                    "$x = 5$",
+                    "$x = 8$",
+                    "$x = 7$"
+                ],
+                correct: 3, // D
+                explanation: "Pindahkan pembagi $3$ ke kanan menjadi pengali $\\rightarrow 2x + 4 = 6 \\times 3 \\rightarrow 2x + 4 = 18$. Pindahkan $+4$ ke kanan $\\rightarrow 2x = 14 \\rightarrow x = \\dfrac{14}{2} \\rightarrow$ <strong>$x = 7$</strong>."
+            },
+            {
+                category: "PLSV 2 Langkah (Pecahan)",
+                question: "Tentukan nilai $a$ yang memenuhi persamaan $\\dfrac{3}{4}a - 2 = 7$.",
+                options: [
+                    "$a = 12$",
+                    "$a = 9$",
+                    "$a = 6$",
+                    "$a = 15$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan $-2$ ke kanan $\\rightarrow \\dfrac{3}{4}a = 7 + 2 \\rightarrow \\dfrac{3}{4}a = 9$. Pindahkan pembagi $4$ menjadi pengali dan pengali $3$ menjadi pembagi $\\rightarrow a = \\dfrac{9 \\times 4}{3} = \\dfrac{36}{3} \\rightarrow$ <strong>$a = 12$</strong>."
+            },
+
+            // --- BAGIAN 3: PLSV MULTI LANGKAH (VARIABEL 2 RUAS & KURUNG) (Soal 18 - 25) ---
+            {
+                category: "PLSV Variabel di Dua Ruas",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $6x - 5 = 2x + 15$.",
+                options: [
+                    "$x = 4$",
+                    "$x = 6$",
+                    "$x = 5$",
+                    "$x = \\dfrac{5}{2}$"
+                ],
+                correct: 2, // C
+                explanation: "Pindahkan $+2x$ ke kiri dan $-5$ ke kanan $\\rightarrow 6x - 2x = 15 + 5 \\rightarrow 4x = 20 \\rightarrow x = \\dfrac{20}{4} \\rightarrow$ <strong>$x = 5$</strong>."
+            },
+            {
+                category: "PLSV Variabel di Dua Ruas",
+                question: "Tentukan nilai $m$ yang memenuhi persamaan $9m + 4 = 4m - 16$.",
+                options: [
+                    "$m = 4$",
+                    "$m = -4$",
+                    "$m = -\\dfrac{12}{5}$",
+                    "$m = -5$"
+                ],
+                correct: 1, // B
+                explanation: "Pindahkan $+4m$ ke kiri dan $+4$ ke kanan $\\rightarrow 9m - 4m = -16 - 4 \\rightarrow 5m = -20 \\rightarrow m = \\dfrac{-20}{5} \\rightarrow$ <strong>$m = -4$</strong>."
+            },
+            {
+                category: "PLSV Variabel di Dua Ruas",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $3x + 14 = 7x - 10$.",
+                options: [
+                    "$x = 6$",
+                    "$x = -6$",
+                    "$x = 1$",
+                    "$x = -1$"
+                ],
+                correct: 0, // A
+                explanation: "Pindahkan $+7x$ ke kiri dan $+14$ ke kanan $\\rightarrow 3x - 7x = -10 - 14 \\rightarrow -4x = -24 \\rightarrow x = \\dfrac{-24}{-4} \\rightarrow$ <strong>$x = 6$</strong>."
+            },
+            {
+                category: "PLSV Tanda Kurung",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $4(x - 3) = 20$.",
+                options: [
+                    "$x = 2$",
+                    "$x = 7$",
+                    "$x = \\dfrac{23}{4}$",
+                    "$x = 8$"
+                ],
+                correct: 3, // D
+                explanation: "Buka kurung: $4x - 12 = 20$. Pindahkan $-12$ ke kanan $\\rightarrow 4x = 20 + 12 \\rightarrow 4x = 32 \\rightarrow x = \\dfrac{32}{4} \\rightarrow$ <strong>$x = 8$</strong>."
+            },
+            {
+                category: "PLSV Tanda Kurung",
+                question: "Tentukan nilai $a$ yang memenuhi persamaan $3(2a + 1) - 5 = 16$.",
+                options: [
+                    "$a = 4$",
+                    "$a = 2$",
+                    "$a = 3$",
+                    "$a = 5$"
+                ],
+                correct: 2, // C
+                explanation: "Buka kurung: $6a + 3 - 5 = 16 \\rightarrow 6a - 2 = 16$. Pindahkan $-2$ ke kanan $\\rightarrow 6a = 18 \\rightarrow a = \\dfrac{18}{6} \\rightarrow$ <strong>$a = 3$</strong>."
+            },
+            {
+                category: "PLSV Multi Langkah",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $5(x - 2) = 3(x + 4)$.",
+                options: [
+                    "$x = 11$",
+                    "$x = 1$",
+                    "$x = 7$",
+                    "$x = 9$"
+                ],
+                correct: 0, // A
+                explanation: "Buka kedua kurung: $5x - 10 = 3x + 12$. Pindah ruas: $5x - 3x = 12 + 10 \\rightarrow 2x = 22 \\rightarrow x = \\dfrac{22}{2} \\rightarrow$ <strong>$x = 11$</strong>."
+            },
+            {
+                category: "PLSV Multi Langkah",
+                question: "Tentukan nilai $y$ yang memenuhi persamaan $2(3y - 4) + 6 = 4y + 10$.",
+                options: [
+                    "$y = 4$",
+                    "$y = 6$",
+                    "$y = 5$",
+                    "$y = 3$"
+                ],
+                correct: 1, // B
+                explanation: "Buka kurung: $6y - 8 + 6 = 4y + 10 \\rightarrow 6y - 2 = 4y + 10$. Pindah ruas: $6y - 4y = 10 + 2 \\rightarrow 2y = 12 \\rightarrow y = \\dfrac{12}{2} \\rightarrow$ <strong>$y = 6$</strong>."
+            },
+            {
+                category: "PLSV Multi Langkah (Pecahan)",
+                question: "Tentukan nilai $x$ yang memenuhi persamaan $\\dfrac{x + 3}{2} = \\dfrac{x - 1}{3}$.",
+                options: [
+                    "$x = 11$",
+                    "$x = 7$",
+                    "$x = -7$",
+                    "$x = -11$"
+                ],
+                correct: 3, // D
+                explanation: "Pindahkan masing-masing penyebut ke ruas seberang menjadi pengali: $3(x + 3) = 2(x - 1) \\rightarrow 3x + 9 = 2x - 2$. Pindah ruas: $3x - 2x = -2 - 9 \\rightarrow$ <strong>$x = -11$</strong>."
+            },
+
+            // --- BAGIAN 4: SOAL CERITA MENENTUKAN NILAI VARIABEL (Soal 26 - 30) ---
+            {
+                category: "Soal Cerita PLSV",
+                question: "Tiga kali bilangan $x$ jika ditambah $8$ hasilnya adalah $29$. Tentukan nilai $x$ yang memenuhi.",
+                options: [
+                    "$x = 6$",
+                    "$x = 8$",
+                    "$x = 7$",
+                    "$x = 9$"
+                ],
+                correct: 2, // C
+                explanation: "Model PLSV: $3x + 8 = 29$. Pindah ruas: $3x = 29 - 8 \\rightarrow 3x = 21 \\rightarrow x = \\dfrac{21}{3} \\rightarrow$ <strong>$x = 7$</strong>."
+            },
+            {
+                category: "Soal Cerita PLSV",
+                question: "Dina membeli $5$ buah pensil seharga $p$ rupiah per buah dan sebuah penghapus seharga $\\text{Rp}2.500$. Jika total belanja Dina $\\text{Rp}17.500$, tentukan nilai $p$.",
+                options: [
+                    "$p = 3.000$",
+                    "$p = 3.500$",
+                    "$p = 2.500$",
+                    "$p = 4.000$"
+                ],
+                correct: 0, // A
+                explanation: "Model PLSV: $5p + 2.500 = 17.500 \\rightarrow 5p = 17.500 - 2.500 \\rightarrow 5p = 15.000 \\rightarrow p = \\dfrac{15.000}{5} \\rightarrow$ <strong>$p = 3.000$</strong>."
+            },
+            {
+                category: "Soal Cerita PLSV",
+                question: "Sebuah persegi memiliki panjang sisi $(3x - 2)\\text{ cm}$. Jika keliling persegi tersebut adalah $40\\text{ cm}$, tentukan nilai $x$.",
+                options: [
+                    "$x = 3$",
+                    "$x = 4$",
+                    "$x = 5$",
+                    "$x = 6$"
+                ],
+                correct: 1, // B
+                explanation: "Keliling persegi $= 4 \\times \\text{sisi} \\rightarrow 4(3x - 2) = 40 \\rightarrow 12x - 8 = 40 \\rightarrow 12x = 48 \\rightarrow x = \\dfrac{48}{12} \\rightarrow$ <strong>$x = 4$</strong>."
+            },
+            {
+                category: "Soal Cerita PLSV",
+                question: "Umur Riko adalah $r$ tahun, sedangkan umur Ayah $4$ kali umur Riko. Jika jumlah umur mereka berdua $50$ tahun, tentukan nilai $r$.",
+                options: [
+                    "$r = 8$",
+                    "$r = 12$",
+                    "$r = 15$",
+                    "$r = 10$"
+                ],
+                correct: 3, // D
+                explanation: "Model PLSV: $r + 4r = 50 \\rightarrow 5r = 50 \\rightarrow r = \\dfrac{50}{5} \\rightarrow$ <strong>$r = 10$</strong>."
+            },
+            {
+                category: "Soal Cerita PLSV",
+                question: "Panjang pita pertama $(4x + 5)\\text{ cm}$ dan panjang pita kedua $(2x + 19)\\text{ cm}$. Jika kedua pita sama panjang, tentukan nilai $x$.",
+                options: [
+                    "$x = 6$",
+                    "$x = 8$",
+                    "$x = 7$",
+                    "$x = 9$"
+                ],
+                correct: 2, // C
+                explanation: "Kedua pita sama panjang: $4x + 5 = 2x + 19 \\rightarrow 4x - 2x = 19 - 5 \\rightarrow 2x = 14 \\rightarrow x = \\dfrac{14}{2} \\rightarrow$ <strong>$x = 7$</strong>."
+            }
+        ];
+
+        // =========================================================================
+        // STATE & PENYIMPANAN OTOMATIS (LOCALSTORAGE)
+        // =========================================================================
+        const STORAGE_KEY = 'plsv_smp7_quiz_30_v1';
+
+        let quizState = {
+            currentIndex: 0,
+            answers: new Array(quizBank.length).fill(null)
+        };
+
+        // Muat progres tersimpan jika ada (aman saat offline / ter-reload)
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.answers) && parsed.answers.length === quizBank.length) {
+                        quizState.answers = parsed.answers;
+                    }
+                    if (typeof parsed.currentIndex === 'number' && parsed.currentIndex >= 0 && parsed.currentIndex < quizBank.length) {
+                        quizState.currentIndex = parsed.currentIndex;
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat penyimpanan lokal:', err);
+            }
+        }
+
+        // Simpan progres setiap kali ada perubahan
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(quizState));
+                const indicator = document.getElementById('save-indicator');
+                if (indicator) {
+                    indicator.innerHTML = `<i data-lucide="check-circle" class="w-3 h-3"></i> Progres Tersimpan`;
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.warn('Gagal menyimpan ke penyimpanan lokal:', err);
+            }
+        }
+
+        // =========================================================================
+        // RENDER SOAL AKTIF, NAVIGASI NOMOR, DAN STATISTIK
+        // =========================================================================
+        function renderAll() {
+            renderActiveQuestion();
+            renderNavigationGrid();
+            updateStatsUI();
+            lucide.createIcons();
+            renderMath(document.getElementById('active-question-card'));
+        }
+
+        function renderActiveQuestion() {
+            const idx = quizState.currentIndex;
+            const item = quizBank[idx];
+            const userChoice = quizState.answers[idx];
+            const isAnswered = userChoice !== null;
+            const isCorrect = isAnswered && userChoice === item.correct;
+
+            const card = document.getElementById('active-question-card');
+            // Trigger ulang animasi halus
+            card.classList.remove('animate-question');
+            void card.offsetWidth;
+            card.classList.add('animate-question');
+
+            const optionLetters = ['A', 'B', 'C', 'D'];
+
+            const optionsHtml = item.options.map((opt, optIdx) => {
+                let btnClasses = "bg-white hover:bg-indigo-50 border-slate-200 text-slate-800";
+                let badgeClasses = "bg-slate-100 text-slate-600";
+                let statusIcon = "";
+
+                if (isAnswered) {
+                    if (optIdx === item.correct) {
+                        btnClasses = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-200";
+                        badgeClasses = "bg-emerald-600 text-white";
+                        statusIcon = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 ml-auto shrink-0"></i>`;
+                    } else if (optIdx === userChoice && !isCorrect) {
+                        btnClasses = "bg-rose-50 border-rose-500 text-rose-950 font-semibold";
+                        badgeClasses = "bg-rose-600 text-white";
+                        statusIcon = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 ml-auto shrink-0"></i>`;
+                    } else {
+                        btnClasses = "bg-slate-50/70 border-slate-200 text-slate-400 opacity-75";
+                        badgeClasses = "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                return `
+                    <button
+                        onclick="handleAnswer(${optIdx})"
+                        ${isAnswered ? 'disabled' : ''}
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${btnClasses} ${isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+                    >
+                        <span class="w-8 h-8 rounded-xl ${badgeClasses} text-sm font-extrabold inline-flex items-center justify-center shrink-0">
+                            ${optionLetters[optIdx]}
+                        </span>
+                        <span class="text-base leading-snug">${opt}</span>
+                        ${statusIcon}
+                    </button>
+                `;
+            }).join('');
+
+            let feedbackHtml = '';
+            if (isAnswered) {
+                if (isCorrect) {
+                    feedbackHtml = `
+                        <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1.5">
+                            <div class="flex items-center gap-2 font-extrabold text-emerald-800 text-base">
+                                <i data-lucide="party-popper" class="w-5 h-5 text-emerald-600"></i>
+                                <span>Jawaban Kamu Benar! (+1 Poin)</span>
+                            </div>
+                            <p class="text-sm leading-relaxed text-emerald-900">
+                                <strong>Pembahasan:</strong> ${item.explanation}
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    feedbackHtml = `
+                        <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1.5">
+                            <div class="flex items-center gap-2 font-extrabold text-rose-800 text-base">
+                                <i data-lucide="info" class="w-5 h-5 text-rose-600"></i>
+                                <span>Kurang Tepat! Jawaban yang benar adalah opsi ${optionLetters[item.correct]}.</span>
+                            </div>
+                            <p class="text-sm leading-relaxed text-rose-900">
+                                <strong>Pembahasan:</strong> ${item.explanation}
+                            </p>
+                        </div>
+                    `;
+                }
+            }
+
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+                            Soal ${idx + 1} / ${quizBank.length}
+                        </span>
+                        <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full border border-indigo-100">
+                            ${item.category}
+                        </span>
+                    </div>
+                    ${isAnswered
+                        ? (isCorrect
+                            ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">✔ Terjawab Benar</span>`
+                            : `<span class="text-xs font-bold text-rose-700 bg-rose-100 px-3 py-1 rounded-full">✘ Terjawab Salah</span>`)
+                        : `<span class="text-xs font-medium text-slate-400">Pilih salah satu jawaban</span>`
+                    }
+                </div>
+
+                <div class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+                    ${item.question}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    ${optionsHtml}
+                </div>
+
+                ${feedbackHtml}
+            `;
+
+            // Update status tombol Sebelumnya / Selanjutnya
+            document.getElementById('btn-prev').disabled = idx === 0;
+            document.getElementById('btn-next').disabled = idx === quizBank.length - 1;
+            document.getElementById('nav-current-label').textContent = `No. ${idx + 1} dari ${quizBank.length}`;
+        }
+
+        function renderNavigationGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            grid.innerHTML = quizBank.map((item, idx) => {
+                const ans = quizState.answers[idx];
+                const isCurrent = idx === quizState.currentIndex;
+
+                let styleClass = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+                if (ans !== null) {
+                    if (ans === item.correct) {
+                        styleClass = "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600";
+                    } else {
+                        styleClass = "bg-rose-500 text-white border-rose-600 hover:bg-rose-600";
+                    }
+                }
+
+                const activeRing = isCurrent ? "ring-2 ring-offset-2 ring-indigo-600 font-extrabold scale-105" : "font-semibold";
+
+                return `
+                    <button
+                        onclick="goToQuestion(${idx})"
+                        class="h-9 rounded-xl border text-xs transition-all flex items-center justify-center ${styleClass} ${activeRing}"
+                        title="Soal ${idx + 1}"
+                    >
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateStatsUI() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            quizState.answers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    if (ans === quizBank[idx].correct) correctCount++;
+                    else wrongCount++;
+                }
+            });
+
+            const answeredCount = correctCount + wrongCount;
+            const unansweredCount = quizBank.length - answeredCount;
+            const progressPercent = Math.round((answeredCount / quizBank.length) * 100);
+
+            document.getElementById('header-answered').textContent = `${answeredCount} / ${quizBank.length}`;
+            document.getElementById('header-score').textContent = correctCount;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+            document.getElementById('stat-unanswered').textContent = unansweredCount;
+        }
+
+        // =========================================================================
+        // AKSI PENGGUNA (JAWAB, NAVIGASI, REKAP, RESET)
+        // =========================================================================
+        function handleAnswer(optIdx) {
+            const idx = quizState.currentIndex;
+            if (quizState.answers[idx] !== null) return; // Kunci jawaban setelah dipilih
+
+            quizState.answers[idx] = optIdx;
+            saveState();
+            renderAll();
+        }
+
+        function goToQuestion(idx) {
+            if (idx < 0 || idx >= quizBank.length) return;
+            quizState.currentIndex = idx;
+            saveState();
+            renderAll();
+        }
+
+        function nextQuestion() {
+            if (quizState.currentIndex < quizBank.length - 1) {
+                goToQuestion(quizState.currentIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (quizState.currentIndex > 0) {
+                goToQuestion(quizState.currentIndex - 1);
+            }
+        }
+
+        function jumpToUnanswered() {
+            // Cari mulai dari setelah soal aktif, lalu memutar ke awal
+            const total = quizBank.length;
+            for (let offset = 1; offset <= total; offset++) {
+                const candidate = (quizState.currentIndex + offset) % total;
+                if (quizState.answers[candidate] === null) {
+                    goToQuestion(candidate);
+                    return;
+                }
+            }
+            // Jika semua soal sudah terjawab, tampilkan rekap nilai
+            showSummaryModal();
+        }
+
+        function showSummaryModal() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            quizState.answers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    if (ans === quizBank[idx].correct) correctCount++;
+                    else wrongCount++;
+                }
+            });
+            const emptyCount = quizBank.length - (correctCount + wrongCount);
+            const score100 = Math.round((correctCount / quizBank.length) * 100);
+
+            document.getElementById('modal-final-score').textContent = score100;
+            document.getElementById('modal-correct-count').textContent = correctCount;
+            document.getElementById('modal-wrong-count').textContent = wrongCount;
+            document.getElementById('modal-empty-count').textContent = emptyCount;
+
+            let gradeMsg = "Ayo lanjutkan mengerjakan soal yang masih kosong!";
+            if (emptyCount === 0) {
+                if (score100 >= 85) gradeMsg = "Luar biasa! Pemahaman PLSV kamu sangat mantap!";
+                else if (score100 >= 70) gradeMsg = "Bagus sekali! Kamu sudah menguasai sebagian besar konsep PLSV.";
+                else gradeMsg = "Tetap semangat! Pelajari kembali pembahasan pindah ruas pada soal yang salah.";
+            }
+            document.getElementById('modal-grade-text').textContent = gradeMsg;
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetQuiz() {
+            quizState = {
+                currentIndex: 0,
+                answers: new Array(quizBank.length).fill(null)
+            };
+            saveState();
+            closeResetModal();
+            renderAll();
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.onload = function() {
+            loadState();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
